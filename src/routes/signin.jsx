@@ -10,7 +10,7 @@ export const Route = createFileRoute("/signin")({
       {
         name: "description",
         content:
-          "Sign a server-issued challenge with a disposable or external Kaspa Testnet 10 signer and open a scoped, revocable session.",
+          "Sign a server-issued challenge with a disposable or external Kaspa Testnet 14 signer and open a scoped, revocable session.",
       },
     ],
   }),
@@ -31,8 +31,7 @@ function SignInPage() {
           <em className="italic text-primary">Nothing else.</em>
         </h1>
         <p className="mt-6 max-w-xl text-[14px] leading-[1.75] text-muted-foreground">
-          Ivy does not get a password, a wallet connection, or a key. It gets a sentence to sign and
-          ten minutes of chess.
+          Create a temporary testnet identity for Ivy. A valid signature grants ten minutes of chess. Keep recovery words and spending keys out of this page.
         </p>
 
         <div className="mt-14">

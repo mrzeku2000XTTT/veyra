@@ -13,7 +13,7 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Signer-agnostic agent identity on Kaspa Testnet 10. Scoped, expiring, revocable sessions verified server-side.",
+          "Signer-agnostic agent identity on Kaspa Testnet 14. Scoped, expiring, revocable sessions verified server-side.",
       },
     ],
   }),

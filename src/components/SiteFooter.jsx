@@ -8,7 +8,7 @@ export default function SiteFooter() {
           <div>
             <p className="font-mono text-[12px] font-medium tracking-[0.44em]">VEYRA</p>
             <p className="mt-4 max-w-xs text-[13px] leading-relaxed text-muted-foreground">
-              Agent identity for Kaspa Testnet 10. Ivy is the agent, G1 is the operator, and the
+              Agent identity for Kaspa Testnet 14. Ivy is the agent, G1 is the operator, and the
               signer is always yours.
             </p>
           </div>
@@ -43,7 +43,7 @@ export default function SiteFooter() {
         </div>
 
         <div className="mt-12 flex flex-col gap-2 border-t border-border pt-6 font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-          <span>Kaspa Testnet 10 only · No real funds · No custody</span>
+          <span>Kaspa Testnet 14 only · No real funds · No custody</span>
           <span>Built as a working test app</span>
         </div>
       </div>

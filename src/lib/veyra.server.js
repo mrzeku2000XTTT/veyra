@@ -1,3 +1,4 @@
+import { chain, genesis, formatChallenge, scope } from "./tn14.js";
 import { schnorr } from "@noble/curves/secp256k1";
 import { blake2b } from "@noble/hashes/blake2b";
 import { sha256 } from "@noble/hashes/sha256";
@@ -5,8 +6,8 @@ import { bytesToHex, hexToBytes, utf8ToBytes } from "@noble/hashes/utils";
 import { bech32 } from "@scure/base";
 
 export const NETWORK = "kaspatest";
-export const NETWORK_LABEL = "Kaspa Testnet 10";
-export const SCOPE = "chess.play";
+export const NETWORK_LABEL = chain;
+export const SCOPE = scope;
 export const CHALLENGE_TTL_MS = 90 * 1000;
 export const SESSION_TTL_MS = 10 * 60 * 1000;
 export const SIGNING_KEY = "PersonalMessageSigningHash";
@@ -18,7 +19,7 @@ export const randomHex = (bytes) => bytesToHex(crypto.getRandomValues(new Uint8A
 
 /**
  * Kaspa version-0 (Schnorr P2PK) address: CashAddr encoding of [0x00, ...32-byte x-only key].
- * Testnet-10 prefix is `kaspatest`, rendered as `kaspatest:<data>`.
+ * Shared Kaspa testnet prefix is `kaspatest`, rendered as `kaspatest:<data>`.
  */
 export function deriveAddress(publicKeyHex) {
   if (!HEX32.test(publicKeyHex)) throw new Error("Public key must be 32 bytes of hex.");
@@ -67,29 +68,9 @@ export function newKeypair() {
   };
 }
 
-export const hashToken = (token) => bytesToHex(sha256(utf8ToBytes(token)));
+export const hashToken = (token) => bytesToHex(sha256(utf8ToBytes(`veyra:v2:${chain}:${genesis}:${token}`)));
 
-export function buildChallengeMessage({
-  origin,
-  address,
-  publicKey,
-  scope,
-  expiresAt,
-  nonce,
-  challengeId,
-}) {
-  return [
-    "Veyra sign-in",
-    `Origin: ${origin}`,
-    `Network: ${NETWORK_LABEL} (${NETWORK})`,
-    `Address: ${address}`,
-    `Public key: ${publicKey}`,
-    `Scope: ${scope}`,
-    `Expires: ${expiresAt}`,
-    `Nonce: ${nonce}`,
-    `Challenge: ${challengeId}`,
-  ].join("\n");
-}
+export const buildChallengeMessage = formatChallenge;
 
 /** Resolve a raw session token to its record, enforcing revocation and expiry. */
 export async function resolveSession(client, token) {

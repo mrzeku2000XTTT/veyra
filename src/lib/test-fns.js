@@ -1,3 +1,4 @@
+import { chain, matchesTN14, formatChallenge, validateNode } from "./tn14";
 import { createServerFn } from "@tanstack/react-start";
 import {
   CHALLENGE_TTL_MS,
@@ -30,6 +31,23 @@ export const runProtocolTests = createServerFn({ method: "POST" }).handler(async
     const mallory = newKeypair();
     const message = `Veyra sign-in\nAddress: ${alice.address}\nScope: ${SCOPE}`;
     const signature = signMessage(message, alice.privateKey);
+    const identity = {publicKey:alice.publicKey,address:alice.address};
+    const c = {...identity,origin:"https://example.org",challengeId:crypto.randomUUID(),nonce:randomHex(16),
+      scope:SCOPE,expiresAt:new Date(Date.now()+CHALLENGE_TTL_MS).toISOString()};
+    c.message = formatChallenge(c);
+    const sig = signMessage(c.message,alice.privateKey);
+    check("TN14 identity and genesis match",matchesTN14(c,identity,c.origin) && verifySignature({...c,signature:sig}),chain);
+    for(const [label,changed] of [["TN10",c.message.replace(chain,"kaspa-testnet-10")],
+      ["Another genesis",c.message.replace(/Genesis: .+/, "Genesis: unknown")],
+      ["A different permission",c.message.replace(SCOPE,"wallet.send")]]) {
+      check(label+" is refused",!matchesTN14({...c,message:changed},identity,c.origin) &&
+        !verifySignature({message:changed,publicKey:alice.publicKey,signature:sig}),"Checked against exact signed bytes");
+    }
+    let rejected=0;
+    for(const [networkName,isSynced] of [["kaspa-testnet-10",true],[chain,false]]) {
+      try {validateNode({networkName,blockCount:"1"},{isSynced});} catch {rejected++;}
+    }
+    check("Wrong or unsynced node is refused",rejected===2,"Synthetic node responses");
 
     check(
       "Address derives from the public key",
@@ -85,7 +103,7 @@ export const runProtocolTests = createServerFn({ method: "POST" }).handler(async
       message,
       nonce: randomHex(16),
       origin: "protocol-test",
-      network: "kaspatest",
+      network: chain,
       scope: SCOPE,
       signer_kind: "byo",
       expires_at: new Date(Date.now() + CHALLENGE_TTL_MS).toISOString(),

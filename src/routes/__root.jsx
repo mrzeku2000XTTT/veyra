@@ -16,7 +16,7 @@ export const Route = createRootRoute({
       {
         name: "description",
         content:
-          "Signer-agnostic agent identity on Kaspa Testnet 10. Scoped, expiring, revocable sessions verified server-side.",
+          "Signer-agnostic agent identity on Kaspa Testnet 14. Scoped, expiring, revocable sessions verified server-side.",
       },
       { name: "theme-color", content: "#f7f3ec" },
     ],

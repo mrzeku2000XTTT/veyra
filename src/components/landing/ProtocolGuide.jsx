@@ -3,7 +3,9 @@ import { Check, Copy } from "lucide-react";
 
 const MESSAGE = `Veyra sign-in
 Origin: https://veyra-2d2a2b10.base44.app
-Network: kaspatest (Kaspa Testnet 10)
+Network: kaspa-testnet-14
+Genesis: e57e61e05713a0c6a91e09caf97d43659a3e8e422db73135f4be4d75f2f3a842
+Proof: Kaspa Schnorr personal message
 Address: kaspatest:qq…
 Public key: 4f9c… (32-byte x-only)
 Scope: chess.play
@@ -32,7 +34,7 @@ const session = await verify({ challengeId: challenge.id, signature });`;
 
 const FIELDS = [
   ["origin", "App origin the challenge was minted for. A challenge from another origin is rejected."],
-  ["network", "kaspatest only. Testnet 10 has its own address prefix."],
+  ["network", "Check kaspa-testnet-14 and its genesis hash. The kaspatest prefix is shared by multiple testnets."],
   ["address", "Must equal the address derived from the public key. Never trusted from the client."],
   ["publicKey", "32-byte x-only secp256k1 key. Version 0 P2PK is the key itself."],
   ["scope", "The single permission requested. chess.play is the only one that exists."],

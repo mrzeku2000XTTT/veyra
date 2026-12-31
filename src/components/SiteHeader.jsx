@@ -13,7 +13,7 @@ export default function SiteHeader() {
           </Link>
           <span className="hidden items-center gap-2 rounded-full border border-border px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.2em] text-muted-foreground sm:flex">
             <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-            Testnet 10
+            Testnet 14
           </span>
         </div>
 

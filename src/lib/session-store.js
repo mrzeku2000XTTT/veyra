@@ -1,4 +1,4 @@
-const KEY = "veyra.session.token";
+const KEY = "veyra.tn14.v2.session.token";
 
 export function readToken() {
   try {

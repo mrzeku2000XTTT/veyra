@@ -1,5 +1,7 @@
 const LIMITS = [
-  ["Testnet 10 only.", "No mainnet addresses, no real funds, no payments. A kaspatest: address has no value."],
+  ["PQAI testnet, Schnorr sign-in.", "The node check reads network status. Signing in happens off chain. This demo does not implement post-quantum payments or connect to Shorless."],
+  ["Separate login and spending keys.", "The Kaspa Account Abstraction draft lets a receiving address stay fixed as spending keys rotate. Keep those keys inside the wallet. Use a separate disposable key here."],
+  ["Testnet 14 only.", "No mainnet addresses, no real funds, no payments. A kaspatest: address has no value."],
   ["Not a wallet.", "The disposable signer is a demo key held in browser memory. Reload the page and it is gone. Do not send anything to it."],
   ["No production claim.", "This is a working proof of a sign-in flow, not an audited system. There is no uptime promise and no rate-limit guarantee."],
   ["The agent signs nothing else.", "Ivy signs one challenge text, for one scope, for ten minutes. Veyra never asks an agent to sign an arbitrary message."],

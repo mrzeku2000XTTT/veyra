@@ -1,3 +1,4 @@
+import { chain, matchesTN14, validateNode } from "./tn14";
 import { getRequest } from "@tanstack/react-start/server";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
@@ -36,6 +37,17 @@ export const sessionView = (s) => ({
 
 const writeReceipt = (db, receipt) =>
   db.entities.AuthReceipt.create({ receipt_id: randomHex(8), at: nowIso(), ...receipt });
+
+export const checkNode = createServerFn({ method: "GET" }).handler(async () => {
+  try {
+    const [dag, node] = await Promise.all(["blockdag", "kaspad"].map(async part => {
+      const r = await fetch("https://api-tn14.kaspa.stream/info/" + part, {signal:AbortSignal.timeout(6500),redirect:"error",cache:"no-store"});
+      if (!r.ok) throw new Error("TN14 provider unavailable");
+      return r.json();
+    }));
+    return {ok:true,...validateNode(dag,node)};
+  } catch { return {ok:false}; }
+});
 
 export const issueChallenge = createServerFn({ method: "POST" })
   .validator(
@@ -79,7 +91,7 @@ export const issueChallenge = createServerFn({ method: "POST" })
         message,
         nonce,
         origin,
-        network: "kaspatest",
+        network: chain,
         scope: SCOPE,
         signer_kind: data.signerKind,
         expires_at: expiresAt,
@@ -93,7 +105,7 @@ export const issueChallenge = createServerFn({ method: "POST" })
         detail: `Challenge minted for ${data.signerKind === "byo" ? "an external signer" : "a disposable signer"}.`,
       });
 
-      return { ok: true, challengeId, message, expiresAt, address: derived, scope: SCOPE };
+      return { ok: true, challengeId, message, expiresAt, nonce, address: derived, scope: SCOPE };
     } catch (error) {
       return { ok: false, error: error?.message || "Could not issue a challenge." };
     }
@@ -140,6 +152,11 @@ export const verifyChallenge = createServerFn({ method: "POST" })
         return reject("The stored address does not match its key.", challenge);
       }
 
+      const identity = {address:challenge.address, publicKey:challenge.public_key};
+      const proof = {...identity, scope:challenge.scope, message:challenge.message, nonce:challenge.nonce,
+        challengeId:challenge.challenge_id, expiresAt:challenge.expires_at};
+      if (challenge.network !== chain || !matchesTN14(proof, identity, challenge.origin))
+        return reject("Wrong network or invalid TN14 challenge.",challenge);
       const valid = verifySignature({
         message: challenge.message,
         signature: data.signature,

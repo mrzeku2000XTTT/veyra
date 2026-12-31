@@ -1,3 +1,4 @@
+import { matchesTN14 } from "@/lib/tn14";
 import { useMemo, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
@@ -84,6 +85,11 @@ export default function SignInFlow() {
       setError(result.error);
       return;
     }
+    if (!matchesTN14(result, identity, window.location.origin)) {
+      reset();
+      setError("TN14 challenge mismatch or expired. Check the clock and site.");
+      return;
+    }
     setChallenge(result);
     setSignature("");
     setExpired(false);
@@ -91,6 +97,11 @@ export default function SignInFlow() {
 
   const signHere = () => {
     if (!challenge || !signerRef.current) return;
+    if (!matchesTN14(challenge, identity, window.location.origin)) {
+      reset();
+      setError("Challenge expired or changed. Request a fresh one.");
+      return;
+    }
     setSignature(signerRef.current.sign(challenge.message));
     setError("");
   };
@@ -153,13 +164,13 @@ export default function SignInFlow() {
                       <dt className="font-mono text-[9px] uppercase tracking-[0.16em] text-muted-foreground">
                         Address
                       </dt>
-                      <dd className="mt-1 break-all font-mono text-[11px]">{signer.address}</dd>
+                      <dd className="mt-1 break-all font-mono text-[12px]">{signer.address}</dd>
                     </div>
                     <div>
                       <dt className="font-mono text-[9px] uppercase tracking-[0.16em] text-muted-foreground">
                         Public key
                       </dt>
-                      <dd className="mt-1 break-all font-mono text-[11px]">{signer.publicKey}</dd>
+                      <dd className="mt-1 break-all font-mono text-[12px]">{signer.publicKey}</dd>
                     </div>
                   </dl>
                   <p className="mt-4 border-t border-border pt-3 text-[12px] leading-[1.7] text-muted-foreground">
@@ -198,7 +209,7 @@ export default function SignInFlow() {
                 </p>
               )}
               {derived && (
-                <p className="mt-3 break-all font-mono text-[11px] text-muted-foreground">
+                <p className="mt-3 break-all font-mono text-[12px] text-muted-foreground">
                   derived address — <span className="text-foreground">{derived}</span>
                 </p>
               )}
@@ -224,7 +235,7 @@ export default function SignInFlow() {
           ) : (
             <p className="mt-3 max-w-md text-[13px] leading-[1.7] text-muted-foreground">
               The server mints ninety seconds of authority, bound to your address, your key and the
-              single scope <span className="font-mono text-[11px] text-foreground">chess.play</span>.
+              single scope <span className="font-mono text-[12px] text-foreground">chess.play</span>.
             </p>
           )}
 
@@ -292,16 +303,15 @@ export default function SignInFlow() {
 
       <aside className="flex flex-col gap-6 lg:pt-2">
         <div>
-          <p className="eyebrow">What this proves</p>
+          <p className="eyebrow">PQAI testnet · TN14</p>
           <p className="mt-2 text-[12.5px] leading-[1.75] text-muted-foreground">
-            You hold a key. The server verified it against bytes it wrote itself, then destroyed the
-            challenge. Nothing about your key left this exchange.
+            Use a fresh login key. Veyra checks a Schnorr personal message. Never use a one-time spending key to sign in.
           </p>
         </div>
 
         <div className="border-t border-border pt-5">
           <p className="eyebrow">Granted</p>
-          <ul className="mt-2 space-y-1.5 font-mono text-[11px] text-muted-foreground">
+          <ul className="mt-2 space-y-1.5 font-mono text-[12px] text-muted-foreground">
             <li className="text-foreground">chess.play</li>
             <li>10 minutes</li>
             <li>no spending</li>
@@ -311,7 +321,7 @@ export default function SignInFlow() {
 
         <div className="border-t border-border pt-5">
           <p className="eyebrow">Not granted</p>
-          <ul className="mt-2 space-y-1.5 font-mono text-[11px] text-muted-foreground">
+          <ul className="mt-2 space-y-1.5 font-mono text-[12px] text-muted-foreground">
             <li>mainnet anything</li>
             <li>transfers</li>
             <li>key export</li>
