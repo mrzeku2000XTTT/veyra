@@ -4,18 +4,28 @@ import { bytesToHex, hexToBytes, utf8ToBytes } from "@noble/hashes/utils";
 import { bech32 } from "@scure/base";
 
 export const NETWORK = "kaspatest";
-export const SIGNING_KEY = "KaspaMessageSigning";
+export const SIGNING_KEY = "PersonalMessageSigningHash";
 
 const HEX32 = /^[0-9a-f]{64}$/i;
 
-/** Kaspa version-0 (Schnorr P2PK) address: bech32 of [0x00, ...32-byte x-only key]. */
+/** Kaspa version-0 (Schnorr P2PK) address: CashAddr encoding of [0x00, ...32-byte x-only key]. */
 export function deriveAddress(publicKeyHex) {
   if (!HEX32.test(publicKeyHex)) throw new Error("Public key must be 32 bytes of hex.");
   const payload = new Uint8Array(33);
   payload[0] = 0;
   payload.set(hexToBytes(publicKeyHex), 1);
-  const encoded = bech32.encode(NETWORK, bech32.toWords(payload), 200);
-  return `${NETWORK}:${encoded.slice(NETWORK.length + 1)}`;
+  // Kaspa uses 5-bit words and the 40-bit CashAddr checksum (rusty-kaspa crypto/addresses).
+  const words = bech32.toWords(payload);
+  const generators = [0x98f2bc8e61n,0x79b76d99e2n,0xf33e5fb3c4n,0xae2eabe2a8n,0x1e4f43e470n];
+  let c = 1n;
+  for (const word of [...Array.from(NETWORK, ch => ch.charCodeAt(0) & 31), 0, ...words, ...Array(8).fill(0)]) {
+    const top = Number(c >> 35n);
+    c = ((c & 0x07ffffffffn) << 5n) ^ BigInt(word);
+    for (let i=0; i<5; i++) if (top & (1 << i)) c ^= generators[i];
+  }
+  c ^= 1n;
+  for (let i=7; i>=0; i--) words.push(Number((c >> BigInt(i*5)) & 31n));
+  return NETWORK + ":" + words.map(x => "qpzry9x8gf2tvdw0s3jn54khce6mua7l"[x]).join("");
 }
 
 export function messageDigest(message) {
