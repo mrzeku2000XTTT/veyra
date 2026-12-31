@@ -17,7 +17,7 @@ const SIGN = `import { schnorr } from "@noble/curves/secp256k1";
 import { blake2b } from "@noble/hashes/blake2b";
 import { bytesToHex } from "@noble/hashes/utils";
 
-// 1. Ask Veyra for a challenge for your address + key
+// 1. Use a new, dedicated login key per challenge. Never use a spending key.
 const { challenge, message } = await issueChallenge({ address, publicKey });
 
 // 2. Hash the exact UTF-8 text the way Kaspa signs messages
@@ -26,7 +26,7 @@ const digest = blake2b(new TextEncoder().encode(message), {
   key: new TextEncoder().encode("PersonalMessageSigningHash"),
 });
 
-// 3. Sign with your key. It never leaves your signer.
+// 3. Check origin, network, genesis, key, nonce, scope and expiry. Sign once, then retire the key.
 const signature = bytesToHex(schnorr.sign(digest, privateKey32));
 
 // 4. Hand back the challenge id and the signature

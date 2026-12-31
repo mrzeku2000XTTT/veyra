@@ -40,10 +40,24 @@ export function createDisposableSigner() {
   const privateKey = schnorr.utils.randomPrivateKey();
   const publicKey = bytesToHex(schnorr.getPublicKey(privateKey));
 
+  let active = true;
+  const destroy = () => {
+    active = false;
+    privateKey.fill(0);
+  };
   return {
     address: deriveAddress(publicKey),
     publicKey,
-    sign: (message) => bytesToHex(schnorr.sign(messageDigest(message), privateKey)),
+    destroy,
+    sign(message) {
+      if (!active) throw new Error("This login key was retired.");
+      active = false;
+      try {
+        return bytesToHex(schnorr.sign(messageDigest(message), privateKey));
+      } finally {
+        destroy();
+      }
+    },
   };
 }
 

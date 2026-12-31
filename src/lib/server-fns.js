@@ -49,6 +49,13 @@ export const checkNode = createServerFn({ method: "GET" }).handler(async () => {
   } catch { return {ok:false}; }
 });
 
+async function keyRecords(db, key) {
+  const r = await db.entities.SignerChallenge.filter({public_key:key}, "created_date", 2);
+  const rows = Array.isArray(r) ? r : r?.items;
+  if (!Array.isArray(rows)) throw new Error("Key history unavailable");
+  return rows;
+}
+
 export const issueChallenge = createServerFn({ method: "POST" })
   .validator(
     z.object({
@@ -62,11 +69,13 @@ export const issueChallenge = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     try {
       const db = context.getBase44().asServiceRole;
+      if (!/^[0-9a-f]{64}$/.test(data.publicKey)) return {ok:false,error:"Use a lowercase x-only public key."};
       const derived = deriveAddress(data.publicKey);
       if (derived !== data.address) {
         return { ok: false, error: "That address does not match the public key." };
       }
 
+      if ((await keyRecords(db, data.publicKey)).length) return {ok:false,error:"Login key already reserved. Generate a fresh key."};
       const challengeId = crypto.randomUUID();
       const nonce = randomHex(16);
       const expiresAt = new Date(Date.now() + CHALLENGE_TTL_MS).toISOString();
@@ -152,6 +161,9 @@ export const verifyChallenge = createServerFn({ method: "POST" })
         return reject("The stored address does not match its key.", challenge);
       }
 
+      const rows = await keyRecords(db, challenge.public_key);
+      if (rows.length !== 1 || rows[0].challenge_id !== data.challengeId)
+        return reject("Ambiguous login key history. Use a fresh key.",challenge);
       const identity = {address:challenge.address, publicKey:challenge.public_key};
       const proof = {...identity, scope:challenge.scope, message:challenge.message, nonce:challenge.nonce,
         challengeId:challenge.challenge_id, expiresAt:challenge.expires_at};

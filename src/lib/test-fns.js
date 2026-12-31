@@ -1,3 +1,4 @@
+import { createDisposableSigner } from "./signer";
 import { chain, matchesTN14, formatChallenge, validateNode } from "./tn14";
 import { createServerFn } from "@tanstack/react-start";
 import {
@@ -27,6 +28,14 @@ export const runProtocolTests = createServerFn({ method: "POST" }).handler(async
   const check = (name, pass, detail) => results.push({ name, pass: Boolean(pass), detail });
 
   try {
+    const disposable = createDisposableSigner();
+    const firstSig = disposable.sign("single login test");
+    let refused=false;
+    try { disposable.sign("second login"); } catch { refused=true; }
+    check("A disposable key signs only once",refused && verifySignature({message:"single login test",publicKey:disposable.publicKey,signature:firstSig}),"Second signing attempt refused");
+    const other = createDisposableSigner();
+    check("A fresh signer gets a new address",other.address!==disposable.address,"Compared two independently generated keys");
+    other.destroy();
     const alice = newKeypair();
     const mallory = newKeypair();
     const message = `Veyra sign-in\nAddress: ${alice.address}\nScope: ${SCOPE}`;

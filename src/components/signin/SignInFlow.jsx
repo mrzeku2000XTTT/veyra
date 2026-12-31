@@ -1,5 +1,5 @@
 import { matchesTN14 } from "@/lib/tn14";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { issueChallenge, verifyChallenge } from "@/lib/server-fns";
@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 
 const MODES = [
   { id: "disposable", label: "Disposable signer", hint: "Generated in this tab" },
-  { id: "byo", label: "Bring your own", hint: "Sign elsewhere, paste the signature" },
+  { id: "byo", label: "Bring your own", hint: "Fresh external login key only" },
 ];
 
 export default function SignInFlow() {
@@ -45,7 +45,9 @@ export default function SignInFlow() {
     setExpired(false);
   };
 
+  useEffect(() => () => { signerRef.current?.destroy(); }, []);
   const switchMode = (next) => {
+    signerRef.current?.destroy();
     if (next === mode) return;
     setMode(next);
     reset();
@@ -55,6 +57,7 @@ export default function SignInFlow() {
   };
 
   const generate = () => {
+    signerRef.current?.destroy();
     const created = createDisposableSigner();
     signerRef.current = created;
     setSigner({ address: created.address, publicKey: created.publicKey });
@@ -65,7 +68,7 @@ export default function SignInFlow() {
     mode === "disposable"
       ? signer
       : derived
-        ? { address: derived, publicKey: publicKeyInput.trim() }
+        ? { address: derived, publicKey: publicKeyInput.trim().toLowerCase() }
         : null;
 
   const requestChallenge = async () => {
@@ -102,7 +105,9 @@ export default function SignInFlow() {
       setError("Challenge expired or changed. Request a fresh one.");
       return;
     }
-    setSignature(signerRef.current.sign(challenge.message));
+    const key = signerRef.current;
+    signerRef.current = null;
+    setSignature(key.sign(challenge.message));
     setError("");
   };
 
@@ -136,7 +141,7 @@ export default function SignInFlow() {
             <button
               key={m.id}
               type="button"
-              onClick={() => switchMode(m.id)}
+              disabled={busy} onClick={() => switchMode(m.id)}
               className={cn(
                 "rounded-sm border px-3.5 py-2 text-left transition-colors",
                 mode === m.id
@@ -174,8 +179,8 @@ export default function SignInFlow() {
                     </div>
                   </dl>
                   <p className="mt-4 border-t border-border pt-3 text-[12px] leading-[1.7] text-muted-foreground">
-                    The private key for this address exists only in this tab's memory. Reload the
-                    page and the signer is gone for good.
+                    {signature ? "Key retired. This signature can only open the requested session." :
+                      "One login only. Signing retires this key. Never fund this address."}
                   </p>
                 </div>
               ) : (
@@ -228,7 +233,7 @@ export default function SignInFlow() {
               />
               {expired && (
                 <p className="mt-2 text-[12px] text-destructive">
-                  That challenge is spent. Request a new one.
+                  Challenge expired. Start over with a fresh login key.
                 </p>
               )}
             </div>
@@ -242,10 +247,10 @@ export default function SignInFlow() {
           <button
             type="button"
             onClick={requestChallenge}
-            disabled={!identity || busy}
+            disabled={!identity || busy || !!challenge}
             className="btn-ghost mt-4"
           >
-            {busy && !challenge ? "Minting…" : challenge ? "Request a new challenge" : "Request a challenge"}
+            {busy && !challenge ? "Minting…" : challenge ? "Challenge issued" : "Request a challenge"}
           </button>
         </div>
 
@@ -257,14 +262,14 @@ export default function SignInFlow() {
               <button
                 type="button"
                 onClick={signHere}
-                disabled={!challenge || expired}
+                disabled={!challenge || expired || !!signature || busy}
                 className="btn-primary"
               >
                 Sign in this tab
               </button>
               {signature && (
                 <span className="font-mono text-[10px] text-muted-foreground">
-                  signed · {signature.slice(0, 18)}…
+                  Signed once · key retired
                 </span>
               )}
             </div>
@@ -297,6 +302,9 @@ export default function SignInFlow() {
             {busy && challenge ? "Verifying…" : "Verify and open the session"}
           </button>
 
+          {(challenge || error) && <button className="btn-ghost mt-3 ml-2" disabled={busy} type="button" onClick={() => switchMode(mode)}>
+            Start over with a fresh key
+          </button>}
           {error && <p className="mt-3 text-[12.5px] text-destructive">{error}</p>}
         </div>
       </div>
@@ -305,7 +313,7 @@ export default function SignInFlow() {
         <div>
           <p className="eyebrow">PQAI testnet · TN14</p>
           <p className="mt-2 text-[12.5px] leading-[1.75] text-muted-foreground">
-            Use a fresh login key. Veyra checks a Schnorr personal message. Never use a one-time spending key to sign in.
+            Each login needs a fresh key. Veyra checks a Schnorr personal message. Never use a one-time spending key to sign in.
           </p>
         </div>
 
