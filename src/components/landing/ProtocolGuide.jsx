@@ -21,7 +21,7 @@ const { challenge, message } = await issueChallenge({ address, publicKey });
 // 2. Hash the exact UTF-8 text the way Kaspa signs messages
 const digest = blake2b(new TextEncoder().encode(message), {
   dkLen: 32,
-  key: new TextEncoder().encode("KaspaMessageSigning"),
+  key: new TextEncoder().encode("PersonalMessageSigningHash"),
 });
 
 // 3. Sign with your key. It never leaves your signer.
