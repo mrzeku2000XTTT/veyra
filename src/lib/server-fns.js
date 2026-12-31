@@ -140,7 +140,7 @@ export const verifyChallenge = createServerFn({ method: "POST" })
       // Single use, atomically: only the write that clears the filter may proceed.
       const stamp = nowIso();
       await db.entities.SignerChallenge.updateMany(
-        { challenge_id: data.challengeId, consumed_at: { $exists: false } },
+        { challenge_id: data.challengeId, consumed_at: null },
         { $set: { consumed_at: stamp } },
       );
       const after = await db.entities.SignerChallenge.get(challenge.id);
