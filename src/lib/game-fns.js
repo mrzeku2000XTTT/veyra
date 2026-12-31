@@ -75,7 +75,7 @@ export const listGames = createServerFn({ method: "POST" })
 
     const found = await resolved.db.entities.ChessGame.filter(
       { session_id: resolved.session.id },
-      { sort: "-created_date", limit: 10 },
+      "-created_date", 10,
     );
     const games = Array.isArray(found) ? found : found?.items ?? [];
     return { ok: true, games: games.map(view) };
