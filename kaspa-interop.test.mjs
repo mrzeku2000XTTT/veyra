@@ -5,4 +5,4 @@ const v={"pub": "03183c6526602f729405187187e47f6d9f697649c7ff7441e77b6acc6728779
 for(const lib of [k,client]) assert.equal(lib.deriveAddress(publicKey),v.address);
 assert(k.verifySignature({publicKey,message:v.message,signature:v.sig}));
 assert(!k.verifySignature({publicKey,message:v.message+'!',signature:v.sig}));
-console.log('Kaspa Python 2.3.0 interoperability passed');
+// A failed assertion exits with a nonzero status.
