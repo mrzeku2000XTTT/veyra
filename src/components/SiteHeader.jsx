@@ -30,6 +30,12 @@ export default function SiteHeader() {
           >
             Protocol
           </a>
+          <Link
+            to="/tests"
+            className="hidden px-3 py-2 text-[13px] text-muted-foreground transition-colors hover:text-foreground sm:block"
+          >
+            Tests
+          </Link>
           <Link to="/signin" className="btn-primary ml-1 px-4 py-2">
             Try sign-in
           </Link>
