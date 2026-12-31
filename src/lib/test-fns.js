@@ -94,11 +94,11 @@ export const runProtocolTests = createServerFn({ method: "POST" }).handler(async
 
     const first = new Date().toISOString();
     await db.entities.SignerChallenge.updateMany(
-      { challenge_id: challengeId, consumed_at: { $exists: false } },
+      { challenge_id: challengeId, consumed_at: null },
       { $set: { consumed_at: first } },
     );
     await db.entities.SignerChallenge.updateMany(
-      { challenge_id: challengeId, consumed_at: { $exists: false } },
+      { challenge_id: challengeId, consumed_at: null },
       { $set: { consumed_at: new Date().toISOString() } },
     );
     const spent = await db.entities.SignerChallenge.get(challenge.id);

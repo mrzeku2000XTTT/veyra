@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Check, Copy } from "lucide-react";
 
 const MESSAGE = `Veyra sign-in
-Origin: https://veyra.base44.app
+Origin: https://veyra-2d2a2b10.base44.app
 Network: kaspatest (Kaspa Testnet 10)
 Address: kaspatest:qq…
 Public key: 4f9c… (32-byte x-only)
