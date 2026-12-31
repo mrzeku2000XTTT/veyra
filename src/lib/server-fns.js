@@ -14,6 +14,12 @@ import {
   verifySignature,
 } from "@/lib/veyra.server";
 
+const trustedOrigin = (request) => {
+  const origin = request.headers.get("origin");
+  if (!origin || !origin.startsWith("https://")) return null;
+  // Base44 forwards previews through an internal server URL.
+  return origin === "https://preview-sandbox--6b36c2cad69ea4ea2d2a2b10.base44.app" || origin === new URL(request.url).origin ? origin : null;
+};
 const nowIso = () => new Date().toISOString();
 
 export const sessionView = (s) => ({
@@ -53,8 +59,8 @@ export const issueChallenge = createServerFn({ method: "POST" })
       const nonce = randomHex(16);
       const expiresAt = new Date(Date.now() + CHALLENGE_TTL_MS).toISOString();
       const request = getRequest();
-      const origin = new URL(request.url).origin;
-      if (origin !== data.origin || request.headers.get("origin") !== origin)
+      const origin = trustedOrigin(request);
+      if (!origin || origin !== data.origin || request.headers.get("origin") !== origin)
         return {ok:false,error:"Request origin mismatch."};
       const message = buildChallengeMessage({
         origin,
@@ -126,7 +132,7 @@ export const verifyChallenge = createServerFn({ method: "POST" })
       if (state === "consumed") return reject("This challenge was already used.", challenge);
       if (state === "expired") return reject("This challenge expired. Start again.", challenge);
 
-      if (challenge.origin !== new URL(getRequest().url).origin || getRequest().headers.get("origin") !== challenge.origin || data.origin !== challenge.origin) {
+      if (challenge.origin !== trustedOrigin(getRequest()) || getRequest().headers.get("origin") !== challenge.origin || data.origin !== challenge.origin) {
         return reject("This challenge was minted for another origin.", challenge);
       }
 
