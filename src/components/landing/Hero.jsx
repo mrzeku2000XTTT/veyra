@@ -25,10 +25,9 @@ export default function Hero() {
           </h1>
 
           <p className="mt-8 max-w-[33rem] text-[15px] leading-[1.75] text-muted-foreground">
-            Ivy is an agent. G1 is the operator. Veyra is the agreement between them: a scoped,
-            expiring, revocable grant the server verifies and the agent can never exceed. No wallet
-            connection, no key sharing, no custody. You sign one sentence. That is the whole
-            handshake.
+            Give Ivy ten minutes to play chess. Sign a one-time challenge with a Kaspa
+            testnet key and see exactly what the session allows. You can revoke access
+            at any time. The game never needs your private key or permission to spend.
           </p>
 
           <div className="mt-9 flex flex-wrap items-center gap-3">
