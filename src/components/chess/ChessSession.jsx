@@ -42,8 +42,9 @@ export default function ChessSession({ token, locked, onSessionRefused }) {
     setStatus(deriveStatus(game));
   };
 
-  const persist = (game, id, result) =>
-    saveFn({
+  const saves = useRef(Promise.resolve());
+  const persist = (game, id, result) => {
+    const request = {
       data: {
         token,
         gameId: id,
@@ -52,7 +53,13 @@ export default function ChessSession({ token, locked, onSessionRefused }) {
         movesCount: game.history().length,
         status: result,
       },
-    });
+    };
+    saves.current = saves.current.then(async () => {
+      const reply = await saveFn(request);
+      if (!reply?.ok) onSessionRefused?.(reply?.error || "Save rejected.");
+    }).catch(() => setNotice("Could not save this move. Check your connection."));
+    return saves.current;
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -187,7 +194,7 @@ export default function ChessSession({ token, locked, onSessionRefused }) {
           onSquare={onSquare}
         />
         <p className="mt-3 font-mono text-[9px] uppercase tracking-[0.18em] text-muted-foreground">
-          You are white · promotions auto-queen · every move is authorised by the session
+          You are white · promotions auto-queen · session required for saves
         </p>
       </div>
 
