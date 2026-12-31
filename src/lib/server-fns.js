@@ -1,3 +1,4 @@
+import { getRequest } from "@tanstack/react-start/server";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import {
@@ -51,7 +52,10 @@ export const issueChallenge = createServerFn({ method: "POST" })
       const challengeId = crypto.randomUUID();
       const nonce = randomHex(16);
       const expiresAt = new Date(Date.now() + CHALLENGE_TTL_MS).toISOString();
-      const origin = (data.origin || "local").slice(0, 200);
+      const request = getRequest();
+      const origin = new URL(request.url).origin;
+      if (origin !== data.origin || request.headers.get("origin") !== origin)
+        return {ok:false,error:"Request origin mismatch."};
       const message = buildChallengeMessage({
         origin,
         address: derived,
@@ -122,7 +126,7 @@ export const verifyChallenge = createServerFn({ method: "POST" })
       if (state === "consumed") return reject("This challenge was already used.", challenge);
       if (state === "expired") return reject("This challenge expired. Start again.", challenge);
 
-      if (data.origin && challenge.origin && data.origin !== challenge.origin) {
+      if (challenge.origin !== new URL(getRequest().url).origin || getRequest().headers.get("origin") !== challenge.origin || data.origin !== challenge.origin) {
         return reject("This challenge was minted for another origin.", challenge);
       }
 
@@ -139,12 +143,11 @@ export const verifyChallenge = createServerFn({ method: "POST" })
 
       // Single use, atomically: only the write that clears the filter may proceed.
       const stamp = nowIso();
-      await db.entities.SignerChallenge.updateMany(
+      const claimed = await db.entities.SignerChallenge.updateMany(
         { challenge_id: data.challengeId, consumed_at: null },
         { $set: { consumed_at: stamp } },
       );
-      const after = await db.entities.SignerChallenge.get(challenge.id);
-      if (after.consumed_at !== stamp) {
+      if (!claimed.success || claimed.updated !== 1) {
         return reject("This challenge was already used.", challenge);
       }
 
@@ -193,7 +196,7 @@ export const getSession = createServerFn({ method: "POST" })
     const db = client.asServiceRole;
     const found = await db.entities.AuthReceipt.filter(
       { session_id: resolved.session.id },
-      { sort: "-at", limit: 12 },
+      "-at", 12,
     );
     const receipts = Array.isArray(found) ? found : found?.items ?? [];
 
