@@ -9,7 +9,7 @@ export const NETWORK_LABEL = "Kaspa Testnet 10";
 export const SCOPE = "chess.play";
 export const CHALLENGE_TTL_MS = 90 * 1000;
 export const SESSION_TTL_MS = 10 * 60 * 1000;
-export const SIGNING_KEY = "KaspaMessageSigning";
+export const SIGNING_KEY = "PersonalMessageSigningHash";
 
 const HEX32 = /^[0-9a-f]{64}$/i;
 const HEX64 = /^[0-9a-f]{128}$/i;
@@ -17,7 +17,7 @@ const HEX64 = /^[0-9a-f]{128}$/i;
 export const randomHex = (bytes) => bytesToHex(crypto.getRandomValues(new Uint8Array(bytes)));
 
 /**
- * Kaspa version-0 (Schnorr P2PK) address: bech32 of [0x00, ...32-byte x-only key].
+ * Kaspa version-0 (Schnorr P2PK) address: CashAddr encoding of [0x00, ...32-byte x-only key].
  * Testnet-10 prefix is `kaspatest`, rendered as `kaspatest:<data>`.
  */
 export function deriveAddress(publicKeyHex) {
@@ -25,8 +25,18 @@ export function deriveAddress(publicKeyHex) {
   const payload = new Uint8Array(33);
   payload[0] = 0;
   payload.set(hexToBytes(publicKeyHex), 1);
-  const encoded = bech32.encode(NETWORK, bech32.toWords(payload), 200);
-  return `${NETWORK}:${encoded.slice(NETWORK.length + 1)}`;
+  // Kaspa uses 5-bit words and the 40-bit CashAddr checksum (rusty-kaspa crypto/addresses).
+  const words = bech32.toWords(payload);
+  const generators = [0x98f2bc8e61n,0x79b76d99e2n,0xf33e5fb3c4n,0xae2eabe2a8n,0x1e4f43e470n];
+  let c = 1n;
+  for (const word of [...Array.from(NETWORK, ch => ch.charCodeAt(0) & 31), 0, ...words, ...Array(8).fill(0)]) {
+    const top = Number(c >> 35n);
+    c = ((c & 0x07ffffffffn) << 5n) ^ BigInt(word);
+    for (let i=0; i<5; i++) if (top & (1 << i)) c ^= generators[i];
+  }
+  c ^= 1n;
+  for (let i=7; i>=0; i--) words.push(Number((c >> BigInt(i*5)) & 31n));
+  return NETWORK + ":" + words.map(x => "qpzry9x8gf2tvdw0s3jn54khce6mua7l"[x]).join("");
 }
 
 export function messageDigest(message) {
@@ -88,6 +98,7 @@ export async function resolveSession(client, token) {
   const found = await db.entities.VeyraSession.filter({ token_hash: hashToken(token) });
   const session = Array.isArray(found) ? found[0] : found?.items?.[0];
   if (!session) return { ok: false, error: "That session does not exist." };
+  if (session.scope !== SCOPE) return {ok:false,error:"Invalid session scope."};
   if (session.revoked_at) return { ok: false, error: "This session was revoked.", session };
   if (new Date(session.expires_at).getTime() <= Date.now())
     return { ok: false, error: "This session expired.", session };
