@@ -93,8 +93,8 @@ function ChessPage() {
             </h1>
           </div>
           <p className="max-w-xs text-[12.5px] leading-[1.7] text-muted-foreground">
-            This page exists only because a challenge was signed. There is no password, no cookie,
-            and no wallet connection.
+            Veyra checks your signed session when you start or save a game. Your testnet
+            identity stays separate from any funds.
           </p>
         </div>
 
@@ -110,7 +110,7 @@ function ChessPage() {
               <p className="eyebrow">No session</p>
               <p className="mt-3 max-w-md text-[14px] leading-[1.7]">{error}</p>
               <p className="mt-2 max-w-md text-[13px] leading-[1.7] text-muted-foreground">
-                A session token lives in this tab's memory only. Open a new one by signing a
+                The session token is stored in this tab’s session storage. Open a new one by signing a
                 challenge.
               </p>
               <Link to="/signin" className="btn-primary mt-6">
