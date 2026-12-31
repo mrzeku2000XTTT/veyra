@@ -1,0 +1,91 @@
+{
+  "name": "SignerChallenge",
+  "type": "object",
+  "properties": {
+    "challenge_id": {
+      "type": "string",
+      "description": "Random identifier for this challenge."
+    },
+    "address": {
+      "type": "string",
+      "description": "kaspatest address re-derived from the public key."
+    },
+    "public_key": {
+      "type": "string",
+      "description": "32-byte x-only secp256k1 public key, hex."
+    },
+    "message": {
+      "type": "string",
+      "description": "The exact UTF-8 text the signer must sign, stored byte for byte."
+    },
+    "nonce": {
+      "type": "string",
+      "description": "16 random bytes, hex."
+    },
+    "origin": {
+      "type": "string",
+      "description": "Origin the challenge was minted for."
+    },
+    "network": {
+      "type": "string",
+      "description": "kaspatest only."
+    },
+    "scope": {
+      "type": "string",
+      "description": "The single permission requested."
+    },
+    "signer_kind": {
+      "type": "string",
+      "enum": [
+        "disposable",
+        "byo"
+      ],
+      "enumColors": [
+        "blue",
+        "purple"
+      ],
+      "description": "Disposable in-page signer, or bring-your-own signer."
+    },
+    "expires_at": {
+      "type": "string",
+      "description": "ISO timestamp, 90 seconds after issue."
+    },
+    "consumed_at": {
+      "type": "string",
+      "description": "Set once, atomically, when the challenge is spent."
+    },
+    "session_id": {
+      "type": "string",
+      "description": "Session opened by this challenge, if any."
+    }
+  },
+  "required": [
+    "challenge_id",
+    "address",
+    "public_key",
+    "message",
+    "expires_at"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

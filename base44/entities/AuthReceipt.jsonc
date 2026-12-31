@@ -1,0 +1,79 @@
+{
+  "name": "AuthReceipt",
+  "type": "object",
+  "properties": {
+    "receipt_id": {
+      "type": "string",
+      "description": "Random identifier for this receipt."
+    },
+    "address": {
+      "type": "string",
+      "description": "Signer address the receipt is about."
+    },
+    "event": {
+      "type": "string",
+      "enum": [
+        "challenge_issued",
+        "verified",
+        "rejected",
+        "revoked",
+        "expired"
+      ],
+      "enumColors": [
+        "gray",
+        "green",
+        "red",
+        "yellow",
+        "purple"
+      ],
+      "description": "What the server did."
+    },
+    "scope": {
+      "type": "string",
+      "description": "Scope the event applies to."
+    },
+    "detail": {
+      "type": "string",
+      "description": "One line of plain-language detail."
+    },
+    "challenge_id": {
+      "type": "string",
+      "description": "Challenge involved, if any."
+    },
+    "session_id": {
+      "type": "string",
+      "description": "Session involved, if any."
+    },
+    "at": {
+      "type": "string",
+      "description": "ISO timestamp."
+    }
+  },
+  "required": [
+    "receipt_id",
+    "event",
+    "at"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

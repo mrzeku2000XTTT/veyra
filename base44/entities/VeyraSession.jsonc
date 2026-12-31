@@ -1,0 +1,82 @@
+{
+  "name": "VeyraSession",
+  "type": "object",
+  "properties": {
+    "token_hash": {
+      "type": "string",
+      "description": "SHA-256 of the opaque session token. The raw token is never stored."
+    },
+    "address": {
+      "type": "string",
+      "description": "kaspatest address that signed the challenge."
+    },
+    "public_key": {
+      "type": "string",
+      "description": "Public key the signature was verified against."
+    },
+    "scope": {
+      "type": "string",
+      "description": "chess.play, and nothing else."
+    },
+    "signer_kind": {
+      "type": "string",
+      "enum": [
+        "disposable",
+        "byo"
+      ],
+      "enumColors": [
+        "blue",
+        "purple"
+      ],
+      "description": "Which signer path opened this session."
+    },
+    "label": {
+      "type": "string",
+      "description": "Human label for the signer, e.g. Ivy."
+    },
+    "issued_at": {
+      "type": "string",
+      "description": "ISO timestamp."
+    },
+    "expires_at": {
+      "type": "string",
+      "description": "ISO timestamp, ten minutes after issue."
+    },
+    "revoked_at": {
+      "type": "string",
+      "description": "ISO timestamp, set by the revoke button."
+    },
+    "last_seen_at": {
+      "type": "string",
+      "description": "Updated on every authorised request."
+    }
+  },
+  "required": [
+    "token_hash",
+    "address",
+    "scope",
+    "expires_at"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

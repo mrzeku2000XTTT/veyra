@@ -1,0 +1,87 @@
+{
+  "name": "ChessGame",
+  "type": "object",
+  "properties": {
+    "session_id": {
+      "type": "string",
+      "description": "The Veyra session that played this game."
+    },
+    "address": {
+      "type": "string",
+      "description": "Signer address that owns the game."
+    },
+    "fen": {
+      "type": "string",
+      "description": "Current position."
+    },
+    "pgn": {
+      "type": "string",
+      "description": "Move history in PGN."
+    },
+    "moves_count": {
+      "type": "number",
+      "description": "Half-moves played."
+    },
+    "player_color": {
+      "type": "string",
+      "enum": [
+        "white",
+        "black"
+      ],
+      "enumColors": [
+        "gray",
+        "gray"
+      ],
+      "description": "Side the signer plays."
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "won",
+        "lost",
+        "drawn",
+        "abandoned"
+      ],
+      "enumColors": [
+        "blue",
+        "green",
+        "red",
+        "gray",
+        "yellow"
+      ],
+      "description": "Result of the game."
+    },
+    "ended_at": {
+      "type": "string",
+      "description": "ISO timestamp when the game finished."
+    }
+  },
+  "required": [
+    "session_id",
+    "address",
+    "fen"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
