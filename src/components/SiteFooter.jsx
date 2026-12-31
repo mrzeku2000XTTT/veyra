@@ -26,6 +26,9 @@ export default function SiteFooter() {
                 <a href="#protocol" className="text-muted-foreground transition-colors hover:text-foreground">
                   Integration guide
                 </a>
+                <Link to="/agents" className="text-muted-foreground transition-colors hover:text-foreground">
+                  Agent instructions
+                </Link>
               </div>
             </div>
             <div>

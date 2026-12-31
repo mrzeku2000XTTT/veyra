@@ -36,6 +36,12 @@ export default function SiteHeader() {
           >
             Tests
           </Link>
+          <Link
+            to="/agents"
+            className="hidden px-3 py-2 text-[13px] text-muted-foreground transition-colors hover:text-foreground sm:block"
+          >
+            Agents
+          </Link>
           <Link to="/signin" className="btn-primary ml-1 px-4 py-2">
             Try sign-in
           </Link>
