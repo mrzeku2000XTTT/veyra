@@ -29,6 +29,12 @@
     --chart-3: 176 40% 42%;
     --chart-4: 40 20% 78%;
     --chart-5: 60 7% 20%;
+    --board-light: 40 30% 89%;
+    --board-dark: 176 62% 20%;
+    --piece-light: 40 45% 96%;
+    --piece-dark: 60 7% 8%;
+    --piece-stroke-light: 60 7% 10%;
+    --piece-stroke-dark: 40 45% 94%;
     --font-heading: "Instrument Serif", Georgia, "Times New Roman", serif;
     --font-body: "Inter", ui-sans-serif, system-ui, sans-serif;
     --font-display: "Instrument Serif", Georgia, "Times New Roman", serif;
@@ -83,5 +89,21 @@
 
   .panel {
     @apply rounded-sm border border-border bg-card;
+  }
+
+  .piece {
+    line-height: 1;
+    paint-order: stroke fill;
+    -webkit-text-stroke-width: 1.5px;
+  }
+
+  .piece-light {
+    color: hsl(var(--piece-light));
+    -webkit-text-stroke-color: hsl(var(--piece-stroke-light));
+  }
+
+  .piece-dark {
+    color: hsl(var(--piece-dark));
+    -webkit-text-stroke-color: hsl(var(--piece-stroke-dark));
   }
 }
